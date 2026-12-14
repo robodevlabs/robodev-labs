@@ -2,14 +2,13 @@
 /**
  * Contact / Start a Project — /contact
  * Business inquiry page. Submits inquiries directly from the browser to
- * Supabase (`project_inquiries`), with Google Form and email fallbacks.
+ * Supabase (`project_inquiries`), with direct email as a fallback.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
 import FormSuccessModal from '../components/ui/FormSuccessModal.astro';
-import { formsConfig } from '../data/forms';
 import { siteConfig } from '../config/site';
 
 const inbox = siteConfig.email;
@@ -106,15 +105,7 @@ const jsonLd = {
             Tell us about a project, workshop, partnership, or anything you'd like to discuss.
           </p>
 
-          <div class="contact-form-notice">
-            <span>Prefer submitting via Google Forms?</span>
-            <a href={formsConfig.generalContact} target="_blank" rel="noopener noreferrer" class="contact-form-notice__link">
-              <span>Open Google Form</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-
-          <form id="contact-form" class="contact-form" data-form-url={formsConfig.generalContact} data-inbox={inbox} novalidate>
+          <form id="contact-form" class="contact-form" data-inbox={inbox} novalidate>
             <div class="form-honeypot" aria-hidden="true">
               <label for="cf-hp">Leave this field blank</label>
               <input id="cf-hp" name="contact_hp" type="text" tabindex="-1" autocomplete="off" />
@@ -256,7 +247,7 @@ const jsonLd = {
             </Button>
             <div class="contact-status" id="contact-status" role="status" aria-live="polite" hidden></div>
             <p class="contact-privacy">
-              Inquiries are stored securely for review by our team. Also reachable via <a href={formsConfig.generalContact} target="_blank" rel="noopener noreferrer" style="color:var(--color-pepper-medium,#31473a); text-decoration:underline; font-weight:600;">Google Form</a> or inbox <a href={`mailto:${inbox}`} style="text-decoration:underline;">{inbox}</a>.
+              Inquiries are stored securely for review by our team. You can also reach us at <a href={`mailto:${inbox}`} style="text-decoration:underline;">{inbox}</a>.
             </p>
           </form>
         </div>

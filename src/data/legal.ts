@@ -35,7 +35,7 @@ export const legalDocuments: LegalDocument[] = [
         heading: 'Introduction',
         paragraphs: [
           'This Privacy Policy explains how RoboDev Labs handles personal information in connection with this website and related communications for Engineering Services, RoboDev Academy, Product Studio, Careers, and Contact inquiries.',
-          'This policy is written for the current website implementation. Contact and project inquiries submitted through the /contact page and Academy workshop registrations submitted through /academy/register are collected and stored using Supabase, while recruitment, internship applications, and fallback external contact links use Google Forms (or direct email where specified). Where applicable, we handle personal information in accordance with relevant privacy requirements.',
+          'This policy is written for the current website implementation. Contact and project inquiries submitted through the /contact page and Academy workshop registrations submitted through /academy/register are collected and stored using Supabase. Where applicable, we handle personal information in accordance with relevant privacy requirements.',
         ],
       },
       {
@@ -57,7 +57,7 @@ export const legalDocuments: LegalDocument[] = [
         paragraphs: [
           'When you submit the website contact and project inquiry form, your entries are validated in the browser and sent directly to our project inquiry database on Supabase so our team can review and respond to your inquiry.',
           'The website contact form does not accept file uploads. If you want to share briefs, sketches, or supporting documents, please send them separately to our team email inbox.',
-          'We also provide an optional link to our general contact Google Form and direct email address if you prefer an alternative way to reach us.',
+          'You can also reach us directly by email if you prefer.',
         ],
       },
       {
@@ -68,12 +68,10 @@ export const legalDocuments: LegalDocument[] = [
         ],
       },
       {
-        heading: 'External registrations and submissions',
+        heading: 'Career inquiries',
         paragraphs: [
-          'Internship applications, engineering job applications, and optional external contact links continue to use externally hosted Google Forms.',
-          'When you click an application or contact link pointing to a Google Form, you are directed to a Google-hosted form. Information submitted through those forms is processed using Google’s infrastructure and services.',
-          'Google operates under its own policies and data handling practices. You can review Google’s official Privacy Policy at https://policies.google.com/privacy.',
-          'RoboDev Labs accesses responses submitted to those forms solely for the purpose associated with the relevant submission, such as answering project inquiries or reviewing candidates for engineering roles.',
+          'Career and other inquiries can be submitted through the website contact page or sent directly by email.',
+          'Information submitted through the contact page is stored using Supabase and reviewed by our team for the purpose associated with your inquiry.',
         ],
       },
       {
@@ -124,7 +122,7 @@ export const legalDocuments: LegalDocument[] = [
         heading: 'Service providers and information sharing',
         paragraphs: [
           'We may use service providers and third-party platforms that help operate the website, deliver email, host forms, provide fonts, or support normal business communications. These providers may process information according to their own terms and privacy practices.',
-          'Based on the current repository, relevant third-party touchpoints include Supabase for storing website contact inquiries and Academy workshop registrations, Google Forms for recruitment, internships, and optional contact submissions, Google Fonts for font delivery, external social links, and users\' own email providers when they send messages to RoboDev Labs.',
+          'Based on the current repository, relevant third-party touchpoints include Supabase for storing website contact inquiries and Academy workshop registrations, Google Fonts for font delivery, external social links, and users\' own email providers when they send messages to RoboDev Labs.',
         ],
       },
       {
@@ -179,7 +177,7 @@ export const legalDocuments: LegalDocument[] = [
       {
         heading: 'Third-party links',
         paragraphs: [
-          'The website may link to third-party websites or services, including Google Forms, social platforms, external profiles, and other resources. RoboDev Labs does not control those third-party services.',
+          'The website may link to third-party websites or services, including social platforms, external profiles, and other resources. RoboDev Labs does not control those third-party services.',
           'When you leave the RoboDev Labs website, the privacy practices, cookies, tracking, security, and terms of the third-party service apply. You should review those policies before submitting information to them.',
         ],
       },
@@ -298,7 +296,7 @@ export const legalDocuments: LegalDocument[] = [
       {
         heading: 'Third-party services and links',
         paragraphs: [
-          'The website may link to or rely on third-party services, including Google Forms, Google Fonts, social platforms, email applications, external websites, and other resources. Third-party services are not controlled by RoboDev Labs.',
+          'The website may link to or rely on third-party services, including Google Fonts, social platforms, email applications, external websites, and other resources. Third-party services are not controlled by RoboDev Labs.',
           'RoboDev Labs is not responsible for third-party content, availability, security, privacy practices, terms, or actions. Your use of third-party services is governed by their own terms and policies.',
         ],
       },
@@ -371,7 +369,7 @@ export const legalDocuments: LegalDocument[] = [
         paragraphs: [
           'RoboDev Labs does not use advertising cookies or advertising pixels on this website.',
           'The website itself does not set first-party tracking cookies through application code, nor does it include advertising pixels, behavioral tracking networks, or marketing cookies in its current implementation.',
-          'This is distinct from cookies or similar technologies that may be used by third-party services—such as Google when visitors access externally hosted Google Forms, or external social platforms when following external links. Third-party cookie practices are governed by their respective policies.',
+          'This is distinct from cookies or similar technologies that may be used by external social platforms when following external links. Third-party cookie practices are governed by their respective policies.',
         ],
       },
       {
@@ -399,7 +397,7 @@ export const legalDocuments: LegalDocument[] = [
         heading: 'Third-party technologies and links',
         paragraphs: [
           'The website loads fonts from Google Fonts. When your browser requests those fonts, Google may receive technical request information such as IP address, browser details, and requested font files according to its own policies.',
-          'Academy registration buttons may link to Google Forms. Social links may lead to platforms such as GitHub, LinkedIn, X, Instagram, YouTube, Facebook, and TikTok. If you visit those external services, they may use their own cookies or similar technologies. RoboDev Labs does not control third-party cookie practices.',
+          'Social links may lead to platforms such as GitHub, LinkedIn, X, Instagram, YouTube, Facebook, and TikTok. If you visit those external services, they may use their own cookies or similar technologies. RoboDev Labs does not control third-party cookie practices.',
         ],
       },
       {

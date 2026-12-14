@@ -103,7 +103,6 @@ export function initContactForm(): void {
   const honeypot = honeypotEl instanceof HTMLInputElement ? honeypotEl : null;
 
   const inbox = form.getAttribute('data-inbox') || 'robodevlabs.team@gmail.com';
-  const googleFormUrl = form.getAttribute('data-form-url') || '';
 
   const contexts = Array.from(document.querySelectorAll('[data-context]')).filter(
     (node): node is HTMLElement => node instanceof HTMLElement
@@ -258,20 +257,9 @@ export function initContactForm(): void {
     setErrorStatus('Submission failed', (el) => {
       el.appendChild(
         document.createTextNode(
-          "We couldn't submit your inquiry right now. Your details are still in the form — please try again, or reach us directly via "
+          "We couldn't submit your inquiry right now. Your details are still in the form — please try again, or email "
         )
       );
-      if (googleFormUrl) {
-        const gLink = document.createElement('a');
-        gLink.href = googleFormUrl;
-        gLink.target = '_blank';
-        gLink.rel = 'noopener noreferrer';
-        gLink.style.textDecoration = 'underline';
-        gLink.style.fontWeight = '600';
-        gLink.textContent = 'our Google Form';
-        el.appendChild(gLink);
-        el.appendChild(document.createTextNode(' or email '));
-      }
       const mLink = document.createElement('a');
       mLink.href = `mailto:${inbox}`;
       mLink.style.textDecoration = 'underline';
