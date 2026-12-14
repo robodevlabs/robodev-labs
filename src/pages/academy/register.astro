@@ -232,17 +232,23 @@ const initialFormat = initialWorkshop
                 <label for="wr-role">
                   Current role <span class="wr-opt">(optional)</span>
                 </label>
-                <input
+                <select
                   id="wr-role"
                   name="role"
-                  type="text"
-                  autocomplete="organization-title"
-                  maxlength="120"
-                  placeholder="e.g. Student, Developer"
                   aria-describedby="wr-role-error"
-                />
+                >
+                  <option value="">Select your current role</option>
+                  <option value="School student">School student</option>
+                  <option value="University student">University student</option>
+                  <option value="Working professional">Working professional</option>
+                  <option value="Educator / Teacher">Educator / Teacher</option>
+                  <option value="Freelancer">Freelancer</option>
+                  <option value="Entrepreneur / Founder">Entrepreneur / Founder</option>
+                  <option value="Job seeker">Job seeker</option>
+                  <option value="Other">Other</option>
+                </select>
                 <p class="form-error" id="wr-role-error" hidden>
-                  Please keep this under 120 characters.
+                  Please select a valid role.
                 </p>
               </div>
             </div>
