@@ -58,7 +58,7 @@ export const departmentLeadsData: DepartmentLead[] = [
     role: 'Head of Department',
     name: 'Rupen Rana Magar',
     divisionScope: 'Developer training, practical engineering workshops, and mentorship.',
-    image: '/images/team/headofacademy.jpg',
+    image: 'headofacademy.jpg',
     imageAlt: 'Rupen Rana Magar, Head of RoboDev Academy',
   },
   {

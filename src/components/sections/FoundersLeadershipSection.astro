@@ -4,6 +4,7 @@ import Eyebrow from '../ui/Eyebrow.astro';
 import { foundersData, departmentLeadsData } from '../../data/team';
 import ceoPhoto from '../../assets/images/CEO Photo.png';
 import coFounderPhoto from '../../assets/images/Co Founder Photo.jpeg';
+import academyHeadPhoto from '../../assets/images/headofacademy.jpg';
 
 const [founderOne, founderTwo] = foundersData;
 ---
@@ -109,7 +110,7 @@ const [founderOne, founderTwo] = foundersData;
             {lead.image && (
               <div class="dept-portrait-frame">
                 <img 
-                  src={lead.id === 'academy' && lead.image ? lead.image : ceoPhoto.src} 
+                  src={lead.id === 'academy' ? academyHeadPhoto.src : ceoPhoto.src} 
                   alt={lead.imageAlt || lead.name}
                   class="dept-portrait-img"
                   loading="lazy"
