@@ -109,7 +109,7 @@ const [founderOne, founderTwo] = foundersData;
             {lead.image && (
               <div class="dept-portrait-frame">
                 <img 
-                  src={ceoPhoto.src} 
+                  src={lead.id === 'academy' && lead.image ? lead.image : ceoPhoto.src} 
                   alt={lead.imageAlt || lead.name}
                   class="dept-portrait-img"
                   loading="lazy"
