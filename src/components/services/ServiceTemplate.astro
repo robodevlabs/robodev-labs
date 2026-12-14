@@ -220,15 +220,6 @@ const jsonLd = [
       </Container>
     </main>
 
-    <div class="wt-mobile-bar" aria-label="Mobile inquiry action">
-      <div class="wt-mobile-bar-inner">
-        <div class="wt-mobile-bar-text">
-          <span class="wt-mobile-price">{service.shortTitle ?? service.title}</span>
-          <span class="wt-mobile-note">Engineering Services</span>
-        </div>
-        <a href={contactHref} target="_blank" rel="noopener noreferrer" class="wt-btn-primary wt-btn-sm">Start a project</a>
-      </div>
-    </div>
   </div>
 </BaseLayout>
 
@@ -297,10 +288,8 @@ const jsonLd = [
   .wt-btn-full { width: 100%; }
   .wt-btn-sm { padding: 9px 18px; font-size: 0.875rem; }
   .wt-btn-lg { padding: 14px 28px; }
-  .wt-final-cta .wt-btn-primary,
-  .wt-mobile-bar .wt-btn-primary { background-color: #FFFFFF; color: #000000; }
-  .wt-final-cta .wt-btn-primary:hover,
-  .wt-mobile-bar .wt-btn-primary:hover { background-color: #F1F5F9; color: #000000; }
+  .wt-final-cta .wt-btn-primary { background-color: #FFFFFF; color: #000000; }
+  .wt-final-cta .wt-btn-primary:hover { background-color: #F1F5F9; color: #000000; }
   .wt-details-strip { padding: 2rem 0; }
   .wt-strip-card { background: #fff; border: 1px solid #dfded7; border-radius: 12px; box-shadow: 0 10px 30px -5px rgba(0,0,0,0.08); padding: 1.75rem 2rem; }
   .wt-strip-grid { display: flex; justify-content: center; overflow-x: auto; }
@@ -353,9 +342,4 @@ const jsonLd = [
   .wt-final-cta { margin-top: 3rem; padding: 2rem 2.5rem; background: var(--color-pepper-medium, #0056D2); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
   .wt-final-cta-title { font-size: 1.375rem; color: #EDF4F2; margin: 0; }
   .wt-final-cta-note { color: rgba(237,244,242,0.7); margin: 0; font-size: 0.875rem; }
-  .wt-mobile-bar { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: var(--color-pepper-medium, #0056D2); padding: 0.75rem 1rem; }
-  @media (max-width: 860px) { .wt-mobile-bar { display: block; } }
-  .wt-mobile-bar-inner { max-width: 600px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  .wt-mobile-price { color: #EDF4F2; font-weight: 700; }
-  .wt-mobile-note { color: rgba(237,244,242,0.7); font-size: 0.6875rem; text-transform: uppercase; }
 </style>
