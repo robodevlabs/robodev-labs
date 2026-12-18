@@ -1,0 +1,229 @@
+---
+import { Image } from 'astro:assets';
+import WorkshopCountdown from './WorkshopCountdown.astro';
+import { getWorkshops } from '../../lib/workshops';
+import {
+  getWorkshopRegisterHref,
+  isWorkshopRegistrationOpen,
+} from '../../data/workshops';
+import aiAutomationBanner from '../../assets/images/workshops/AI Automation Workshop for Beginners.png';
+
+const workshops = await getWorkshops();
+const workshop =
+  workshops.find((w) => w.slug === 'ai-automation') ??
+  workshops.find((w) => w.isFeatured && isWorkshopRegistrationOpen(w)) ??
+  null;
+
+const shouldRender = Boolean(workshop && isWorkshopRegistrationOpen(workshop));
+const registerHref = workshop
+  ? (workshop.paymentUrl ?? getWorkshopRegisterHref(workshop))
+  : '/academy/register';
+---
+
+{shouldRender && workshop && (
+  <div
+    id="workshop-promo-modal"
+    class="wpm-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-label={`${workshop.title} registration`}
+    data-workshop-slug={workshop.slug}
+    hidden
+  >
+    <div class="wpm-dialog">
+      <button
+        type="button"
+        class="wpm-close"
+        id="wpm-close-btn"
+        aria-label="Close workshop announcement"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="wpm-poster-wrap">
+        <Image
+          src={aiAutomationBanner}
+          alt={`${workshop.title} — RoboDev Academy live workshop`}
+          class="wpm-poster"
+          widths={[520, 800]}
+          sizes="(max-width: 560px) 94vw, 500px"
+          loading="eager"
+        />
+      </div>
+
+      <div class="wpm-footer">
+        <div class="wpm-countdown-wrap">
+          <WorkshopCountdown
+            id="wpm-countdown"
+            targetDate={workshop.startsAt ?? workshop.date}
+            scheduleLabel={workshop.date ?? 'Date to be announced'}
+            status={workshop.status}
+            variant="card"
+          />
+        </div>
+
+        <a href={registerHref} class="wpm-cta-primary" id="wpm-register-cta">
+          <span>
+            {workshop.isFree
+              ? 'Register for Free — Limited to 50 Seats'
+              : `Register Now — ${workshop.price}`}
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  import { initWorkshopPromoModal } from '../../scripts/workshopPromoModal';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      void initWorkshopPromoModal();
+    });
+  } else {
+    void initWorkshopPromoModal();
+  }
+</script>
+
+<style>
+  .wpm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(5, 11, 24, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+
+  .wpm-backdrop[hidden] {
+    display: none;
+  }
+
+  .wpm-backdrop.is-open {
+    opacity: 1;
+  }
+
+  .wpm-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+    transform: translateY(12px) scale(0.97);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .wpm-backdrop.is-open .wpm-dialog {
+    transform: translateY(0) scale(1);
+  }
+
+  .wpm-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 3;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 160ms ease, transform 160ms ease;
+  }
+
+  .wpm-close:hover {
+    background: #0f172a;
+    transform: scale(1.06);
+  }
+
+  .wpm-poster-wrap {
+    width: 100%;
+    background: #f1f5f9;
+  }
+
+  .wpm-poster {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .wpm-footer {
+    padding: 1rem 1.15rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    background: #ffffff;
+  }
+
+  .wpm-countdown-wrap :global(.wc-box--card) {
+    margin-bottom: 0;
+  }
+
+  .wpm-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.95rem 1.25rem;
+    border-radius: 10px;
+    background: #0056d2;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(0, 86, 210, 0.28);
+    transition: background 180ms ease, transform 180ms ease;
+  }
+
+  .wpm-cta-primary:hover {
+    background: #0044aa;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 480px) {
+    .wpm-backdrop {
+      padding: 0.65rem;
+    }
+
+    .wpm-dialog {
+      border-radius: 14px;
+    }
+
+    .wpm-footer {
+      padding: 0.85rem;
+      gap: 0.75rem;
+    }
+
+    .wpm-cta-primary {
+      font-size: 0.92rem;
+      padding: 0.85rem 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wpm-backdrop,
+    .wpm-dialog {
+      transition: none;
+    }
+  }
+</style>

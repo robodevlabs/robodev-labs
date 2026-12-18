@@ -1,6 +1,7 @@
 ---
 import Header from '../components/common/Header.astro';
 import Footer from '../components/common/Footer.astro';
+import WorkshopPromoModal from '../components/academy/WorkshopPromoModal.astro';
 import { siteConfig } from '../config/site';
 import '../styles/global.css';
 
@@ -100,6 +101,7 @@ const {
       <slot />
     </main>
     {!hideFooter && <Footer />}
+    <WorkshopPromoModal />
   </body>
 </html>
 
