@@ -1,5 +1,12 @@
 import { supabase } from '../db/supabase';
+import {
+  isWorkshopComingSoon,
+  isWorkshopRegistrationOpen,
+  type Workshop,
+} from '../data/workshops';
 import { openSuccessModal } from './formSuccessModal';
+import { fetchLiveWorkshops } from './workshopLiveSync';
+import { updateWorkshopCountdown } from './workshopCountdown';
 
 export interface WorkshopSummary {
   slug: string;
@@ -10,6 +17,7 @@ export interface WorkshopSummary {
   format: string;
   duration: string;
   date?: string;
+  startsAt?: string;
   price: string;
   isFree: boolean;
   status: 'upcoming' | 'open' | 'completed';
@@ -89,8 +97,8 @@ function isValidInternationalPhone(raw: string): boolean {
  * submit button gating, Supabase insertion, and accessible success modal.
  */
 export function initWorkshopRegistrationForm(): void {
-  const workshops = parseWorkshopsCatalog();
-  const openWorkshops = workshops.filter((w) => w.isOpen);
+  let workshops = parseWorkshopsCatalog();
+  let openWorkshops = workshops.filter((w) => w.isOpen);
 
   const formEl = document.getElementById('workshop-register-form');
   const selectEl = document.getElementById('wr-workshop');
@@ -287,6 +295,18 @@ export function initWorkshopRegistrationForm(): void {
     setText('wr-detail-date', workshop.date ?? 'Date to be announced');
     setText('wr-detail-format', formatText || '—');
 
+    const seatsUrgencyEl = document.getElementById('wr-seats-urgency');
+    if (seatsUrgencyEl) {
+      seatsUrgencyEl.hidden = !workshop.isOpen;
+    }
+
+    updateWorkshopCountdown(
+      'wr-countdown',
+      workshop.startsAt ?? workshop.date,
+      workshop.date ?? 'Date to be announced',
+      workshop.status
+    );
+
     if (!workshop.isOpen) {
       const reason =
         workshop.status === 'completed'
@@ -315,25 +335,86 @@ export function initWorkshopRegistrationForm(): void {
   const params = new URLSearchParams(window.location.search);
   const requestedSlug = params.get('workshop')?.trim() || '';
 
-  if (requestedSlug) {
-    const matched = workshops.find((w) => w.slug === requestedSlug) ?? null;
-    if (!matched) {
-      workshopSelect.value = '';
-      renderWorkshopDetails(null, requestedSlug);
-    } else if (!matched.isOpen) {
-      workshopSelect.value = '';
-      renderWorkshopDetails(matched);
-    } else {
-      workshopSelect.value = matched.slug;
-      renderWorkshopDetails(matched);
+  const applyInitialSelection = (): void => {
+    if (requestedSlug) {
+      const matched = workshops.find((w) => w.slug === requestedSlug) ?? null;
+      if (!matched) {
+        workshopSelect.value = '';
+        renderWorkshopDetails(null, requestedSlug);
+      } else if (!matched.isOpen) {
+        workshopSelect.value = '';
+        renderWorkshopDetails(matched);
+      } else {
+        workshopSelect.value = matched.slug;
+        renderWorkshopDetails(matched);
+      }
+      return;
     }
-  } else if (openWorkshops.length > 0) {
-    workshopSelect.value = openWorkshops[0].slug;
-    renderWorkshopDetails(openWorkshops[0]);
-  } else {
-    workshopSelect.value = '';
-    renderWorkshopDetails(null);
-  }
+
+    const currentSlug = workshopSelect.value.trim();
+    const currentOpen = currentSlug
+      ? openWorkshops.find((w) => w.slug === currentSlug)
+      : undefined;
+    if (currentOpen) {
+      renderWorkshopDetails(currentOpen);
+    } else if (openWorkshops.length > 0) {
+      workshopSelect.value = openWorkshops[0].slug;
+      renderWorkshopDetails(openWorkshops[0]);
+    } else {
+      workshopSelect.value = '';
+      renderWorkshopDetails(workshops[0] ?? null);
+    }
+  };
+
+  applyInitialSelection();
+
+  const toSummary = (w: Workshop): WorkshopSummary => ({
+    slug: w.slug,
+    title: w.title,
+    shortTitle: w.shortTitle,
+    tagline: w.tagline,
+    description: w.description,
+    format: w.format,
+    duration: w.duration,
+    date: w.date,
+    startsAt: w.startsAt,
+    price: w.price,
+    isFree: w.isFree,
+    status: w.status,
+    isOpen: isWorkshopRegistrationOpen(w),
+    isComingSoon: isWorkshopComingSoon(w),
+    hasPaymentUrl: Boolean(w.paymentUrl),
+  });
+
+  // Live sync from Supabase so schedule/status/open changes appear without rebuilding
+  void fetchLiveWorkshops().then((live) => {
+    if (!live || live.length === 0) return;
+
+    workshops = live.map(toSummary);
+    openWorkshops = workshops.filter((w) => w.isOpen);
+
+    const prevValue = workshopSelect.value;
+    workshopSelect.replaceChildren();
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent =
+      openWorkshops.length > 0 ? 'Select an open workshop…' : 'No workshops currently open';
+    workshopSelect.appendChild(placeholder);
+
+    for (const w of openWorkshops) {
+      const opt = document.createElement('option');
+      opt.value = w.slug;
+      opt.textContent = `${w.title}${w.isFree ? ' — Free' : ` — ${w.price}`}`;
+      workshopSelect.appendChild(opt);
+    }
+
+    if (prevValue && openWorkshops.some((w) => w.slug === prevValue)) {
+      workshopSelect.value = prevValue;
+    }
+
+    applyInitialSelection();
+  });
 
   workshopSelect.addEventListener('change', () => {
     clearStatus();

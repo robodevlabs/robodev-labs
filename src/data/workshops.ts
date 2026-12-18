@@ -44,6 +44,7 @@ export interface Workshop {
   /* ─── Status ─── */
   isFeatured?: boolean;
   status: 'upcoming' | 'open' | 'completed';
+  isOpen?: boolean;
 
   /* ─── Course detail page fields ─── */
   outcomes?: string[];             // concrete learning outcomes
@@ -476,17 +477,25 @@ export function getWorkshopBySlug(slug: string): Workshop | undefined {
   return workshopsData.find((w) => w.slug === slug);
 }
 
-export function getRelatedWorkshops(ids: string[]): Workshop[] {
+export function getRelatedWorkshops(
+  ids: string[],
+  list: Workshop[] = workshopsData
+): Workshop[] {
   return ids
-    .map((id) => getWorkshopById(id))
+    .map((id) => list.find((w) => w.id === id))
     .filter((w): w is Workshop => w !== undefined);
 }
 
-export function isWorkshopComingSoon(workshop: Workshop): boolean {
+export function isWorkshopComingSoon(workshop: Pick<Workshop, 'isFree' | 'price'>): boolean {
   return !workshop.isFree && workshop.price.toLowerCase().includes('coming soon');
 }
 
-export function isWorkshopRegistrationOpen(workshop: Workshop): boolean {
+export function isWorkshopRegistrationOpen(
+  workshop: Pick<Workshop, 'status' | 'isFree' | 'price' | 'isOpen'>
+): boolean {
+  if (typeof workshop.isOpen === 'boolean') {
+    return workshop.isOpen && workshop.status !== 'completed' && !isWorkshopComingSoon(workshop);
+  }
   return workshop.status !== 'completed' && !isWorkshopComingSoon(workshop);
 }
 

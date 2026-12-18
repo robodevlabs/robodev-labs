@@ -15,34 +15,35 @@ import AcademyNodes from '../components/academy/AcademyNodes.astro';
 import AcademyBlueprint from '../components/academy/AcademyBlueprint.astro';
 import AcademyPath from '../components/academy/AcademyPath.astro';
 import AcademyWorkshopMark from '../components/academy/AcademyWorkshopMark.astro';
+import WorkshopCountdown from '../components/academy/WorkshopCountdown.astro';
 import {
-  workshopsData,
   isWorkshopRegistrationOpen,
   getWorkshopRegisterHref,
 } from '../data/workshops';
+import { getWorkshops } from '../lib/workshops';
 import { formsConfig } from '../data/forms';
 import { siteConfig } from '../config/site';
 import ceoPhoto from '../assets/images/CEO Photo.png';
 
 /* ── Dynamic Workshop Derivations ── */
-const featured = workshopsData.find((w) => w.isFeatured) ?? workshopsData[0];
+const allWorkshops = await getWorkshops();
+const featured = allWorkshops.find((w) => w.isFeatured) ?? allWorkshops[0];
 const featuredIsComingSoon = !isWorkshopRegistrationOpen(featured);
 const featuredRegisterHref = featured.paymentUrl ?? getWorkshopRegisterHref(featured);
 const featuredIsExternal = Boolean(featured.paymentUrl && /^https?:\/\//i.test(featured.paymentUrl));
-const allWorkshops = workshopsData;
 
-/* Collect representative real outcomes from workshopsData */
+/* Collect representative real outcomes from allWorkshops */
 const sampleOutcomes = [
   ...new Set(
-    workshopsData.flatMap((w) => w.outcomes ?? []).filter(Boolean)
+    allWorkshops.flatMap((w) => w.outcomes ?? []).filter(Boolean)
   ),
 ].slice(0, 6);
 
 /* Collect primary instructor/founder from data or siteConfig */
 const leadInstructor = {
-  name: workshopsData[0]?.instructor ?? siteConfig.founder,
-  title: workshopsData[0]?.instructorTitle ?? 'Founder & Lead Engineer, RoboDev Labs',
-  bio: workshopsData[0]?.instructorBio ?? 'Safal is the founder of RoboDev Labs, a technology company focused on practical software, AI solutions, and opportunities for students and young engineers.',
+  name: allWorkshops[0]?.instructor ?? siteConfig.founder,
+  title: allWorkshops[0]?.instructorTitle ?? 'Founder & Lead Engineer, RoboDev Labs',
+  bio: allWorkshops[0]?.instructorBio ?? 'Safal is the founder of RoboDev Labs, a technology company focused on practical software, AI solutions, and opportunities for students and young engineers.',
 };
 
 /* ── JSON-LD: ItemList for Google rich results ── */
@@ -52,7 +53,7 @@ const jsonLd = {
   name: 'RoboDev Academy Workshops',
   description: 'Practical digital and software workshops for beginners and early-career developers.',
   url: `${siteConfig.url}/academy`,
-  itemListElement: workshopsData.map((w, i) => ({
+  itemListElement: allWorkshops.map((w, i) => ({
     '@type': 'ListItem',
     position: i + 1,
     item: {
@@ -179,11 +180,11 @@ const jsonLd = {
         </div>
 
         <Container>
-          <div class="studio-section-header reveal-fade-up">
+          <div class="studio-section-header reveal-fade-up" data-live-featured-slug={featured.slug}>
             <span class="studio-eyebrow">FEATURED WORKSHOP</span>
-            <span class="studio-status-pill">
+            <span class="studio-status-pill" data-live-featured-status>
               <span class="studio-pulse-dot" aria-hidden="true"></span>
-              {featured.status === 'open' ? 'Registration Open' : 'Upcoming Session'}
+              <span data-live-featured-status-text>{featured.status === 'open' ? 'Registration Open' : featured.status === 'completed' ? 'Completed' : 'Upcoming Session'}</span>
             </span>
           </div>
 
@@ -244,10 +245,10 @@ const jsonLd = {
 
                 <div class="studio-aside-card__price-wrap">
                   <span class="studio-aside-card__price-sub">Session Tuition</span>
-                  <div class="studio-aside-card__price">
+                  <div class="studio-aside-card__price" data-live-featured-price>
                     {featured.isFree ? 'Free' : featured.price}
                   </div>
-                  <span class="studio-aside-card__price-note">
+                  <span class="studio-aside-card__price-note" data-live-featured-price-note>
                     {featured.isFree ? '100% Free · No payment required' : 'One-time admission'}
                   </span>
                 </div>
@@ -263,7 +264,7 @@ const jsonLd = {
                   </div>
                   <div class="studio-aside-row">
                     <span class="studio-aside-label">Next Date</span>
-                    <span class="studio-aside-val">{featured.date ?? 'To be announced'}</span>
+                    <span class="studio-aside-val" data-live-featured-date>{featured.date ?? 'To be announced'}</span>
                   </div>
                   {featured.instructor && (
                     <div class="studio-aside-row">
@@ -272,6 +273,16 @@ const jsonLd = {
                     </div>
                   )}
                 </div>
+
+                <WorkshopCountdown
+                  id="featured-workshop-countdown"
+                  targetDate={featured.startsAt ?? featured.date}
+                  scheduleLabel={featured.date ?? 'Date to be announced'}
+                  status={featured.status}
+                  variant="card"
+                />
+
+                <p class="studio-aside-seats">⚡ Limited to 50 seats only</p>
 
                 <div class="studio-aside-card__actions">
                   <Button
@@ -325,7 +336,7 @@ const jsonLd = {
 
         <div class="studio-cards-stack" role="list">
           {allWorkshops.map((workshop, idx) => (
-            <article class={`studio-card studio-card--variant-${idx % 3} reveal-fade-up academy-card-stagger`} role="listitem" style={`--reveal-delay:${idx * 70}ms`}>
+            <article class={`studio-card studio-card--variant-${idx % 3} reveal-fade-up academy-card-stagger`} role="listitem" style={`--reveal-delay:${idx * 70}ms`} data-workshop-card-slug={workshop.slug}>
               <!-- Index-derived visual identity: 01 circular / 02 grid / 03 layered -->
               <div class="studio-card__motif" aria-hidden="true">
                 <AcademyWorkshopMark index={idx} />
@@ -347,13 +358,16 @@ const jsonLd = {
                       <span class="studio-pill studio-pill--cert">Certificate</span>
                     )}
                     {workshop.status === 'open' && (
-                      <span class="studio-pill studio-pill--open">Open</span>
+                      <span class="studio-pill studio-pill--open" data-live-card-status>Open · 50 seats</span>
                     )}
                     {workshop.status === 'upcoming' && (
-                      <span class="studio-pill studio-pill--upcoming">Upcoming</span>
+                      <span class="studio-pill studio-pill--upcoming" data-live-card-status>Upcoming</span>
+                    )}
+                    {workshop.status === 'completed' && (
+                      <span class="studio-pill" data-live-card-status>Completed</span>
                     )}
                   </div>
-                  <div class="studio-card__price">
+                  <div class="studio-card__price" data-live-card-price>
                     {workshop.isFree ? (
                       <span class="studio-price-free">Free</span>
                     ) : (
@@ -725,6 +739,19 @@ const jsonLd = {
         </div>
       </Container>
     </section>
+
+    <!-- Live Supabase Workshop Sync -->
+    <script>
+      import { initAcademyLiveSync } from '../scripts/workshopLiveSync';
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          void initAcademyLiveSync();
+        });
+      } else {
+        void initAcademyLiveSync();
+      }
+    </script>
 
     <!-- Scroll Reveal + Parallax Client Script — transform/opacity only -->
     <script is:inline>
@@ -1359,6 +1386,20 @@ const jsonLd = {
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: #60A5FA;
+  }
+
+  .studio-aside-seats {
+    margin: -0.5rem 0 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #bfdbfe;
+  }
+
+  @media (max-width: 640px) {
+    .studio-aside-card {
+      padding: 1.4rem;
+      gap: 1.1rem;
+    }
   }
 
   .studio-aside-card__price-wrap {

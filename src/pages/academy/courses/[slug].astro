@@ -3,11 +3,13 @@
  * Dynamic Workshop Route: /academy/courses/[slug]
  * Automatically generates pages for all workshops defined in workshops.ts
  */
-import { workshopsData, type Workshop } from '../../../data/workshops';
+import type { Workshop } from '../../../data/workshops';
+import { getWorkshops } from '../../../lib/workshops';
 import WorkshopCourseTemplate from '../../../components/academy/WorkshopCourseTemplate.astro';
 
 export async function getStaticPaths() {
-  return workshopsData.map((course) => ({
+  const workshops = await getWorkshops();
+  return workshops.map((course) => ({
     params: { slug: course.slug },
     props: { course },
   }));

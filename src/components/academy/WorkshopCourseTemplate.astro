@@ -163,7 +163,7 @@ const jsonLd = [
               )}
             </div>
 
-            <p class="wt-hero-seats">⚡ Limited seats available</p>
+            <p class="wt-hero-seats">⚡ Limited to 50 seats only</p>
 
             <!-- Mobile CTA in hero -->
             <div class="wt-hero-mobile-cta">
@@ -185,15 +185,15 @@ const jsonLd = [
           </div>
 
           <!-- RIGHT: Contrasting Enrollment Card -->
-          <aside class="wt-enroll-card" aria-label="Workshop enrollment card">
+          <aside class="wt-enroll-card" aria-label="Workshop enrollment card" data-live-course-slug={course.slug}>
             <div class="wt-card-header">
               <span class="wt-card-badge">{course.format.split('·')[0].trim()}</span>
-              <span class="wt-card-status">{registrationLabel}</span>
+              <span class="wt-card-status" data-live-course-status>{registrationLabel}</span>
             </div>
 
             <div class="wt-card-price">
-              <span class="wt-price-main">{course.isFree ? 'Free' : course.price}</span>
-              <span class="wt-price-note">{course.isFree ? '100% Free · No payment required' : 'One-time registration'}</span>
+              <span class="wt-price-main" data-live-course-price>{course.isFree ? 'Free' : course.price}</span>
+              <span class="wt-price-note" data-live-course-price-note>{course.isFree ? '100% Free · No payment required' : 'One-time registration'}</span>
             </div>
 
             {isComingSoon ? (
@@ -218,7 +218,7 @@ const jsonLd = [
               </a>
             )}
 
-            <p class="wt-card-seats-note">Limited seats available</p>
+            <p class="wt-card-seats-note">⚡ Limited to 50 seats only</p>
 
             <WorkshopCountdown
               targetDate={course.startsAt ?? course.date}
@@ -253,7 +253,7 @@ const jsonLd = [
             <div class="wt-card-meta">
               <div class="wt-card-meta-row">
                 <span class="wt-card-meta-key">Schedule</span>
-                <span class="wt-card-meta-val">{course.date ?? 'Announced soon'}</span>
+                <span class="wt-card-meta-val" data-live-course-date>{course.date ?? 'Announced soon'}</span>
               </div>
               <div class="wt-card-meta-row">
                 <span class="wt-card-meta-key">Duration</span>
@@ -298,7 +298,7 @@ const jsonLd = [
             </div>
             <div class="wt-strip-fact">
               <span class="wt-strip-label">Schedule</span>
-              <span class="wt-strip-val">{course.date ?? 'Announced soon'}</span>
+              <span class="wt-strip-val" data-live-course-date>{course.date ?? 'Announced soon'}</span>
             </div>
           </div>
         </div>
@@ -452,7 +452,7 @@ const jsonLd = [
               </div>
               <div class="wt-detail-block">
                 <span class="wt-detail-label">Date &amp; Schedule</span>
-                <span class="wt-detail-val">{course.date ?? 'Date to be announced'}</span>
+                <span class="wt-detail-val" data-live-course-date>{course.date ?? 'Date to be announced'}</span>
               </div>
               <div class="wt-detail-block">
                 <span class="wt-detail-label">Language</span>
@@ -637,7 +637,7 @@ const jsonLd = [
           <div class="wt-final-cta">
             <div class="wt-final-cta-content">
               <h2 class="wt-final-cta-title">Ready to join this workshop?</h2>
-              <p class="wt-final-cta-note">Limited seats available · {course.isFree ? '100% Free registration' : course.price}</p>
+              <p class="wt-final-cta-note">Limited to 50 seats only · {course.isFree ? '100% Free registration' : course.price}</p>
             </div>
             {isComingSoon ? (
               <button
@@ -664,6 +664,16 @@ const jsonLd = [
 </BaseLayout>
 
 <script>
+  import { initCourseLiveSync } from '../../scripts/workshopLiveSync';
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      void initCourseLiveSync();
+    });
+  } else {
+    void initCourseLiveSync();
+  }
+
   /* Sticky nav active link highlighting on scroll */
   const navLinks = document.querySelectorAll('.wt-nav-link');
   const sections = document.querySelectorAll('main[id], section[id]');
@@ -854,12 +864,6 @@ const jsonLd = [
     margin-top: 0.5rem;
   }
 
-  @media (max-width: 860px) {
-    .wt-hero-mobile-cta {
-      display: block;
-    }
-  }
-
   /* ── Right Enrollment Card ── */
   .wt-enroll-card {
     background: #ffffff;
@@ -876,7 +880,9 @@ const jsonLd = [
 
   @media (max-width: 860px) {
     .wt-enroll-card {
-      display: none;
+      width: 100%;
+      align-self: stretch;
+      padding: 1.25rem;
     }
   }
 

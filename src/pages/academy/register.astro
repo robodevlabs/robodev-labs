@@ -9,16 +9,18 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/ui/Container.astro';
 import Button from '../../components/ui/Button.astro';
 import FormSuccessModal from '../../components/ui/FormSuccessModal.astro';
+import WorkshopCountdown from '../../components/academy/WorkshopCountdown.astro';
 import {
-  workshopsData,
   isWorkshopComingSoon,
   isWorkshopRegistrationOpen,
 } from '../../data/workshops';
+import { getWorkshops } from '../../lib/workshops';
 import { siteConfig } from '../../config/site';
 
 const inbox = siteConfig.email;
+const workshops = await getWorkshops();
 
-const serializedWorkshops = workshopsData.map((w) => ({
+const serializedWorkshops = workshops.map((w) => ({
   slug: w.slug,
   title: w.title,
   shortTitle: w.shortTitle,
@@ -27,6 +29,7 @@ const serializedWorkshops = workshopsData.map((w) => ({
   format: w.format,
   duration: w.duration,
   date: w.date,
+  startsAt: w.startsAt,
   price: w.price,
   isFree: w.isFree,
   status: w.status,
@@ -109,6 +112,20 @@ const initialFormat = initialWorkshop
               <dd id="wr-detail-format">{initialFormat}</dd>
             </div>
           </dl>
+
+          <p class="wr-seats-urgency" id="wr-seats-urgency" hidden={!initialWorkshop?.isOpen}>
+            ⚡ Limited to 50 seats only — reserve your spot before registration closes.
+          </p>
+
+          <div class="wr-countdown-wrap">
+            <WorkshopCountdown
+              id="wr-countdown"
+              targetDate={initialWorkshop?.startsAt ?? initialWorkshop?.date}
+              scheduleLabel={initialWorkshop?.date ?? 'Date to be announced'}
+              status={initialWorkshop?.status ?? 'upcoming'}
+              variant="light"
+            />
+          </div>
 
           <p class="wr-direct">
             Questions before registering? Email us at{' '}
@@ -436,6 +453,17 @@ const initialFormat = initialWorkshop
     color: #ffffff;
     font-weight: 600;
     text-align: right;
+  }
+
+  .wr-seats-urgency {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #93c5fd;
+  }
+
+  .wr-countdown-wrap {
+    margin: 0 0 1.35rem;
   }
 
   .wr-direct {
